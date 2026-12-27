@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import {
@@ -298,6 +299,13 @@ export default function OpsConsolePage() {
             >
               <ArrowLeft className="h-4 w-4" />
             </Link>
+            <Image
+              src="/logo.png"
+              alt="Dellivery NDR"
+              width={36}
+              height={36}
+              className="h-9 w-9 rounded-md object-contain"
+            />
             <div>
               <h1 className="text-lg font-bold text-slate-900">
                 Dellivery NDR Ops Console

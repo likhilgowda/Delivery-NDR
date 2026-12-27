@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Dellivery NDR Rescue — AI NDR Resolution & Ops Console",
   description:
     "Multilingual WhatsApp-style NDR rescue agent and idempotent TMS write-back console for Dellivery.",
+  icons: {
+    icon: "/logo.png",
+  },
 };
 
 export default function RootLayout({

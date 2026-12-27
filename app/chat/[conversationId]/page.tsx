@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
@@ -152,9 +153,13 @@ export default function CustomerChatPage() {
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-emerald-600 font-semibold text-white">
-              D
-            </div>
+            <Image
+              src="/logo.png"
+              alt="Dellivery NDR"
+              width={36}
+              height={36}
+              className="h-9 w-9 shrink-0 rounded-full bg-white object-contain p-0.5"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1 className="truncate text-sm font-semibold">
