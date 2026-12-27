@@ -1,0 +1,156 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MessageSender {
+  agent
+  customer
+  human
+  system
+}
+
+enum WritebackStatus {
+  PENDING
+  SENT
+  CONFIRMED
+  AMBIGUOUS
+  FAILED
+}
+
+model Shipment {
+  id                 String          @id @default(cuid())
+  awb                String          @unique
+  ndrId              String?
+  reasonCode         String
+  language           String          @default("en")
+  brandName          String?
+  customerNameMasked String?
+  city               String?
+  pincode            String?
+  codAmount          Int?
+  status             String          @default("NDR")
+  rawJson            Json
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  conversations  Conversation[]
+  timelineEvents TimelineEvent[]
+
+  @@index([ndrId])
+  @@index([reasonCode])
+  @@index([status])
+  @@index([brandName])
+}
+
+model Conversation {
+  id              String    @id @default(cuid())
+  shipmentId      String
+  awb             String
+  status          String    @default("OPEN")
+  state           String    @default("OPEN")
+  language        String    @default("en")
+  outcome         String?
+  humanTakeover   Boolean   @default(false)
+  reminderSentAt  DateTime?
+  voiceCallSentAt DateTime?
+  voiceCallStatus String?
+  optedOut        Boolean   @default(false)
+  resolvedAt      DateTime?
+  tmsKeyHash      String?
+  encryptedTmsKey String?
+  contextJson     Json?
+  isActive        Boolean?  @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  shipment          Shipment           @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  messages          Message[]
+  timelineEvents    TimelineEvent[]
+  writebackAttempts WritebackAttempt[]
+  voiceCalls        VoiceCall[]
+
+  @@unique([awb, isActive])
+  @@index([awb])
+  @@index([status])
+  @@index([state])
+  @@index([language])
+  @@index([updatedAt])
+}
+
+model Message {
+  id             String        @id @default(cuid())
+  conversationId String
+  sender         MessageSender
+  text           String
+  language       String?
+  createdAt      DateTime      @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model TimelineEvent {
+  id             String   @id @default(cuid())
+  shipmentId     String
+  conversationId String?
+  type           String
+  title          String
+  metadataJson   Json?
+  createdAt      DateTime @default(now())
+
+  shipment     Shipment      @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, createdAt])
+  @@index([conversationId, createdAt])
+  @@index([type])
+}
+
+model WritebackAttempt {
+  id             String          @id @default(cuid())
+  conversationId String?
+  awb            String
+  action         String
+  payloadJson    Json
+  idempotencyKey String          @unique
+  status         WritebackStatus @default(PENDING)
+  responseJson   Json?
+  error          String?
+  attempts       Int             @default(0)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  conversation Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([awb])
+  @@index([conversationId])
+  @@index([status])
+}
+
+model VoiceCall {
+  id                String   @id @default(cuid())
+  conversationId    String
+  awb               String
+  provider          String   @default("simulator")
+  language          String   @default("en")
+  status            String   @default("INITIATED")
+  scriptText        String
+  dtmfOrSpeechInput String?
+  outcome           String?
+  externalCallSid   String?
+  durationSec       Int?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+  @@index([awb])
+  @@index([status])
+}
